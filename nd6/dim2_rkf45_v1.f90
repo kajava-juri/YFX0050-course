@@ -1,4 +1,4 @@
-real y(4),work(27),mu_atm,m_keha
+real y(4), yp(4),work(27),mu_atm,m_keha
 integer iwork(5)
 common g_rask,ro_atm_0,p1,p2,p3
 external f
@@ -47,10 +47,14 @@ if (y(2) <0.) then
 stop
 endif
 
-ekin=0.5*m_keha*(y(3)*y(3)+y(4)*y(4))
-epot=m_keha*g_rask*y(2)
-etot=ekin+epot
-write (10,*)tout,y,ekin,epot,etot
+! ekin=0.5*m_keha*(y(3)*y(3)+y(4)*y(4))
+! epot=m_keha*g_rask*y(2)
+! etot=ekin+epot
+
+! calculate acceleration
+call f(t,y,yp)
+
+write (10,*)tout,y,yp(3),yp(4)
 
 enddo
 
@@ -58,7 +62,7 @@ stop
 end
 
 subroutine f(t,y,yp)
-real y(4),yp(4)
+real y(4), yp(4)
 common g_rask,ro_atm_0,p1,p2,p3
 yp(1)=y(3)
 yp(2)=y(4)
