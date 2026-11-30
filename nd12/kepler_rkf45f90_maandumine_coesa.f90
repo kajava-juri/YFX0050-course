@@ -4,13 +4,14 @@ real t,tout,relerr,abserr,v0,alpha,c_keha,r_keha
 real s_keha,gm,p1,p2,pi,h,h0,v_keha,g_rask,dt
 real g_const,aabs,ro,r_maa,vabs,rabs
 integer i,nt,neqn,iflag
+! logical :: langevari = .false.
 common gm,g_const,r_maa,m_maa,p1,p2
 external func
 open(20,file="maandumine.dat")
 c_keha=0.47
 r_keha=2.
 m_keha=2314.3
-v0=7.620
+v0=7.730
 h0=91.5
 alpha=1.0
 
@@ -24,13 +25,14 @@ gm=g_const*m_maa*1.e-9
 p1=s_keha*c_keha*500./m_keha
 p2=v_keha*1.e-3/m_keha
 
+! x, y, z, vx, vy, vz
 y=(/r_maa+h0,0.,0.,-v0*sin(pi*alpha/180.),v0*cos(pi*alpha/180.),0./)
 
 neqn=6
 dt=1.
 nt=200000
-abserr=1.e-7
-relerr=1.e-7
+abserr=1.e-6
+relerr=1.e-6
 t=0
 tout=0
 iflag=1
@@ -42,6 +44,7 @@ print '("C*S/2*m =",f12.8)',c_keha*s_keha/(2.*m_keha)
 !*******************************************    
 do i=1,nt
 tout=t+dt
+
 call r4_rkf45(func,neqn,y,a,t,tout,relerr,abserr,iflag)
 
 if(iflag.ne.2) then
@@ -52,6 +55,12 @@ rabs=sqrt(y(1)**2+y(2)**2+y(3)**2)
 h=rabs-r_maa
 vabs=sqrt(y(4)**2+y(5)**2+y(6)**2)
 aabs=sqrt(a(4)**2+a(5)**2+a(6)**2)
+
+! if (h < 10.) then
+!     r_keha = 10
+!     s_keha = pi*r_keha**2
+!     p1=s_keha*c_keha*500./m_keha
+! endif
 
 if(h.le.0.)then
 L=asin(y(2)/rabs)*r_maa
