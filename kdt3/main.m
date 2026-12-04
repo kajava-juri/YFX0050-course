@@ -24,25 +24,28 @@ Epot = m*g*L*(1 - cos(alpha)); % potentsiaalne energia: m*g*h, where h = L*(1-co
 Etot = Ekin + Epot; % total mechanical energy
 
 % graafikud
-subplot(3,1,1); % kolm vertikaalset graafikut
-plot(t, alpha*180/pi); % nurga väärtus kraadides
+% kolm vertikaalset graafikut
+subplot(3,1,1); % esimene graafik veergus
+plot(t, alpha*180/pi); % kuva nurga väärtus kraadides
 grid on;
-xlabel('t [s]'); ylabel('\alpha [deg]');% axis labels
-title('Angle \alpha(t)'); % plot title
-subplot(3,1,2); % second plot
-plot(t, w); % plot angular velocity
+xlabel('t [s]'); ylabel('\alpha [deg]');% nurga graafiku sildid
+title('Nurk \alpha(t)'); % nurga graafiku pealkiri
+
+subplot(3,1,2); % teine graafik
+plot(t, w); % kuva nurgakiirus
 grid on;
-xlabel('t [s]'); ylabel('\omega [rad/s]'); % axis labels
-title('Angular velocity \omega(t)'); % plot title
-subplot(3,1,3); % third plot
+xlabel('t [s]'); ylabel('\omega [rad/s]'); % nurgakiiruse graafik
+title('Nurkkiirendus \omega(t)'); % nurgakiiruse graafiku pealkiri
+
+subplot(3,1,3); % kolmas graafik
 hold on; % hoida mitu joonist avatuna
-plot(t, Ekin); % kineetiline energia graafik
-plot(t, Epot); % potentsiaalne energia graafik
-plot(t, Etot); % kogu energia graafik
+plot(t, Ekin); % kineetiline energia joonis
+plot(t, Epot); % potentsiaalne energia joonis
+plot(t, Etot); % kogu energia joonis
 grid on;
 xlabel('t [s]'); ylabel('E [J]'); % telgede sildid
-legend('E_{kin}','E_{pot}','E_{total}');% telgede legend
-title('Energies'); % graafikute pealkiri
+legend('E_{kin}','E_{pot}','E_{kogu}');% telgede legend
+title('Energiad'); % graafikute pealkiri
 
 % Esimese järgu diferentsiaalvõrrandi süsteemi arvutamine
 function dr = func(t,r,omega0)
