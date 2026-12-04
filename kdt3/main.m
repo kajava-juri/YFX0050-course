@@ -1,23 +1,52 @@
-clear
-clf
+clear % puhastada eelnevad muutujate deklaratsioonid
+clf % puhastada kõik joonised/graafikud
 
-k=25.;m=1.;
-alpha=0.5;
-omega0=sqrt(k/m);
-beta=alpha/(2.*m);
-omega=sqrt(omega0^2-beta^2);
+% mudeli parameetrid
+L = 1.0; % pendli pikkus [m]
+m = 0.1; % mass [kg] 100 g
+g = 9.814; % gravitatsiooni kiirenduse konstant [m/s^2]
+omega0 = sqrt(g/L); % omega0^2 = g/L
 
-x0=1.;
-v0=0.;
+% algväärtused
+alpha0 = 45*pi/180; % algnurk teisendatud radiaanidesse
+w0 = 0; % esialgne nurkkiirus [rad/s]
+r0 = [alpha0; w0]; % mudeli oleku vektor [alpha; omega]
 
-r0=[x0;v0];
-options = odeset('RelTol',1e-8,'AbsTol',1e-8,'MaxStep',0.01);
-[t,r]=ode45(@(t,r)func(t,r,omega0,beta),[0,10],r0,options);
-hold on;
+% liikumise arvutamine
+options = odeset('RelTol',1e-8,'AbsTol',1e-8,'MaxStep',0.01); % lahenduse täpsuse sätted
+[t,r] = ode45(@(t,r) func(t,r,omega0), [0,10], r0, options); % integreerida t=0 kuni t=10 s
+alpha = r(:,1); % hetke nurga väärtus [rad]
+w = r(:,2); % hetk nurkkiirus omega(t) [rad/s]
+
+% energia arvutamine
+Ekin = 0.5*m*L^2*w.^2; % kineetiline energia: (1/2)*m*L^2*omega^2
+Epot = m*g*L*(1 - cos(alpha)); % potentsiaalne energia: m*g*h, where h = L*(1-cos(alpha))
+Etot = Ekin + Epot; % total mechanical energy
+
+% graafikud
+subplot(3,1,1); % kolm vertikaalset graafikut
+plot(t, alpha*180/pi); % nurga väärtus kraadides
 grid on;
-plot(t,r(:,1))
-function dx=func(t,x,omega0,beta)
-    dx=zeros(2,1);
-    dx(1)=x(2);
-    dx(2)=-omega0^2*x(1)-2.*beta*x(2);
+xlabel('t [s]'); ylabel('\alpha [deg]');% axis labels
+title('Angle \alpha(t)'); % plot title
+subplot(3,1,2); % second plot
+plot(t, w); % plot angular velocity
+grid on;
+xlabel('t [s]'); ylabel('\omega [rad/s]'); % axis labels
+title('Angular velocity \omega(t)'); % plot title
+subplot(3,1,3); % third plot
+hold on; % hoida mitu joonist avatuna
+plot(t, Ekin); % kineetiline energia graafik
+plot(t, Epot); % potentsiaalne energia graafik
+plot(t, Etot); % kogu energia graafik
+grid on;
+xlabel('t [s]'); ylabel('E [J]'); % telgede sildid
+legend('E_{kin}','E_{pot}','E_{total}');% telgede legend
+title('Energies'); % graafikute pealkiri
+
+% Esimese järgu diferentsiaalvõrrandi süsteemi arvutamine
+function dr = func(t,r,omega0)
+dr = zeros(2,1); % kahe muutuja vektor
+dr(1) = r(2); % kiiruse väärtus võetud otse nurkkiirusest omega(t)
+dr(2) = -omega0^2*sin(r(1)); % kiirendus tuletatud võrrandist: alpha''(t) = -(g/L)*sin(alpha(t))
 end
